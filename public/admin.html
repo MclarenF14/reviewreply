@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReviewReply Admin</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- ── Login gate (shown until authenticated) ──────────────────────────────── -->
+<div id="login-gate" class="admin-login-wrap hidden">
+  <div class="admin-login-card">
+    <div style="font-size:24px;margin-bottom:4px">🔐</div>
+    <h2 style="margin-bottom:8px">Admin Access</h2>
+    <p style="font-size:14px;color:var(--text-2);margin-bottom:24px">Enter your admin password to continue.</p>
+    <form id="admin-login-form" class="flex col gap-16">
+      <input class="input" type="password" id="admin-pw" placeholder="Admin password" autocomplete="current-password" required>
+      <div id="admin-pw-error" class="hidden" style="color:var(--danger);font-size:13px"></div>
+      <button type="submit" class="btn btn-primary" id="admin-login-btn">Unlock →</button>
+    </form>
+  </div>
+</div>
+
+<!-- ── Admin dashboard (shown after auth) ─────────────────────────────────── -->
+<div id="admin-dashboard" class="admin-layout hidden">
+
+  <header class="admin-header">
+    <span style="font-size:20px">⚙</span>
+    <div class="admin-title">ReviewReply Admin</div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+      <span id="admin-mrr" style="font-size:13px;color:var(--text-2)"></span>
+      <button class="btn btn-secondary btn-sm" onclick="refreshAll()">↻ Refresh</button>
+    </div>
+  </header>
+
+  <div class="admin-body">
+
+    <!-- Stats -->
+    <div class="admin-stats" id="admin-stats">
+      <div class="admin-stat">
+        <div class="admin-stat-value" id="s-total">—</div>
+        <div class="admin-stat-label">Total users</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-value" id="s-active" style="color:var(--success)">—</div>
+        <div class="admin-stat-label">Active (paid)</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-value" id="s-trial" style="color:var(--warning)">—</div>
+        <div class="admin-stat-label">On trial</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-value" id="s-expired" style="color:var(--danger)">—</div>
+        <div class="admin-stat-label">Expired</div>
+      </div>
+    </div>
+
+    <!-- Users table -->
+    <div style="font-size:14px;font-weight:600;margin-bottom:12px">All Users</div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Email</th>
+            <th>Business</th>
+            <th>Signed up</th>
+            <th>Status</th>
+            <th>Trial ends</th>
+            <th>Paid until</th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody">
+          <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-3)">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Admin log -->
+    <div class="admin-log-section">
+      <div class="admin-log-title">Recent activity</div>
+      <div class="log-list" id="log-list">
+        <div style="padding:16px;color:var(--text-3);font-size:13px">Loading…</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Note modal ─────────────────────────────────────────────────────────── -->
+<div id="note-modal" class="modal-overlay hidden" onclick="closeNoteModal(event)">
+  <div class="modal">
+    <div class="modal-title">Add note</div>
+    <div class="modal-sub" id="note-modal-sub">For: —</div>
+    <div class="form-group" style="margin-bottom:16px">
+      <textarea class="input" id="note-input" rows="3" placeholder="e.g. Paid $29 cash 2026-05-27, wants invoice monthly"></textarea>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="saveNote()">Save note</button>
+      <button class="btn btn-ghost" onclick="closeNoteModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+'use strict';
+
+let noteTargetId = null;
+let allUsers     = [];
+
+// ── Init ───────────────────────────────────────────────────────────────────
+(async function init() {
+  // Try to load users — if 401, show login gate
+  const ok = await tryLoadData();
+  if (ok) {
+    showDashboard();
+  } else {
+    showLoginGate();
+  }
+})();
+
+// ── Auth ───────────────────────────────────────────────────────────────────
+document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('admin-login-btn');
+  const err = document.getElementById('admin-pw-error');
+  btn.disabled = true;
+  btn.textContent = 'Checking…';
+  err.classList.add('hidden');
+
+  const pw = document.getElementById('admin-pw').value;
+
+  try {
+    const res = await fetch('/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw }),
+    });
+    if (!res.ok) throw new Error('Wrong password');
+    const ok = await tryLoadData();
+    if (ok) showDashboard();
+  } catch {
+    err.textContent = 'Incorrect password.';
+    err.classList.remove('hidden');
+    btn.disabled = false;
+    btn.textContent = 'Unlock →';
+  }
+});
+
+function showLoginGate() {
+  document.getElementById('login-gate').classList.remove('hidden');
+  document.getElementById('admin-dashboard').classList.add('hidden');
+  setTimeout(() => document.getElementById('admin-pw').focus(), 50);
+}
+
+function showDashboard() {
+  document.getElementById('login-gate').classList.add('hidden');
+  document.getElementById('admin-dashboard').classList.remove('hidden');
+}
+
+// ── Data loading ───────────────────────────────────────────────────────────
+async function tryLoadData() {
+  try {
+    const [usersRes, logRes] = await Promise.all([
+      fetch('/admin/api/users'),
+      fetch('/admin/api/log'),
+    ]);
+    if (usersRes.status === 401) return false;
+
+    const usersData = await usersRes.json();
+    const logData   = await logRes.json();
+
+    allUsers = usersData.users || [];
+    renderStats(usersData.stats || {});
+    renderUsers(allUsers);
+    renderLog(logData.log || []);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function refreshAll() {
+  await tryLoadData();
+  toast('Refreshed', 'success');
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function renderStats(stats) {
+  document.getElementById('s-total').textContent   = stats.total_users   || 0;
+  document.getElementById('s-active').textContent  = stats.active_users  || 0;
+  document.getElementById('s-trial').textContent   = stats.trial_users   || 0;
+  document.getElementById('s-expired').textContent = stats.expired_users || 0;
+
+  const mrr = (stats.active_users || 0) * 29;
+  document.getElementById('admin-mrr').textContent = `MRR est. $${mrr}/mo`;
+}
+
+function renderUsers(users) {
+  const tbody = document.getElementById('users-tbody');
+  if (!users.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-3)">No users yet</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = users.map(u => {
+    const statusBadge = {
+      active:  `<span class="badge badge-success">Active</span>`,
+      trial:   `<span class="badge badge-warning">Trial</span>`,
+      expired: `<span class="badge badge-danger">Expired</span>`,
+    }[u.plan_status] || `<span class="badge badge-neutral">${u.plan_status}</span>`;
+
+    const trialEnd   = u.trial_ends_at ? u.trial_ends_at.slice(0,10) : '—';
+    const paidUntil  = u.paid_until    ? u.paid_until.slice(0,10)    : '—';
+    const createdAt  = u.created_at    ? u.created_at.slice(0,10)    : '—';
+    const note       = u.notes ? `<div class="admin-note-text" title="${escHtml(u.notes)}">${escHtml(u.notes.slice(0,60))}${u.notes.length > 60 ? '…' : ''}</div>` : `<span style="color:var(--text-3)">—</span>`;
+
+    return `<tr>
+      <td class="admin-email">${escHtml(u.email)}</td>
+      <td style="color:var(--text-2)">${escHtml(u.business_name || '—')}</td>
+      <td style="color:var(--text-3)">${createdAt}</td>
+      <td>${statusBadge}</td>
+      <td style="color:var(--text-3)">${trialEnd}</td>
+      <td style="color:var(--text-2);font-weight:500">${paidUntil}</td>
+      <td>${note}</td>
+      <td>
+        <div class="admin-actions">
+          <button class="btn btn-success btn-sm" onclick="extendPlan(${u.id}, 1)"  title="Extend 1 month">+1mo</button>
+          <button class="btn btn-success btn-sm" onclick="extendPlan(${u.id}, 3)"  title="Extend 3 months">+3mo</button>
+          <button class="btn btn-success btn-sm" onclick="extendPlan(${u.id}, 12)" title="Extend 1 year">+1yr</button>
+          <button class="btn btn-danger btn-sm"  onclick="markUnpaid(${u.id})">Unpaid</button>
+          <button class="btn btn-secondary btn-sm" onclick="openNoteModal(${u.id}, '${escHtml(u.email)}', '${escHtml(u.notes||'')}')">Note</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderLog(log) {
+  const el = document.getElementById('log-list');
+  if (!log.length) {
+    el.innerHTML = `<div style="padding:16px;color:var(--text-3);font-size:13px">No actions yet</div>`;
+    return;
+  }
+  el.innerHTML = log.map(item => `
+    <div class="log-item">
+      <span class="log-action">${escHtml(item.action)}</span>
+      <span style="color:var(--text-2);font-size:13px">${escHtml(item.email || `user #${item.user_id}`)}</span>
+      ${item.notes ? `<span style="color:var(--text-3);font-size:12px">${escHtml(item.notes)}</span>` : ''}
+      <span class="log-time">${formatDate(item.timestamp)}</span>
+    </div>
+  `).join('');
+}
+
+// ── Actions ────────────────────────────────────────────────────────────────
+async function extendPlan(userId, months) {
+  const label = months === 12 ? '1 year' : `${months} month${months > 1 ? 's' : ''}`;
+  try {
+    const res = await fetch(`/admin/api/users/${userId}/extend`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ months }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    toast(`Extended ${label} — paid until ${data.paid_until}`, 'success');
+    await tryLoadData();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function markUnpaid(userId) {
+  if (!confirm('Mark this user as unpaid? Their account will be locked.')) return;
+  try {
+    const res = await fetch(`/admin/api/users/${userId}/mark-unpaid`, { method: 'POST' });
+    if (!res.ok) throw new Error('Failed');
+    toast('Marked as unpaid', 'success');
+    await tryLoadData();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+// ── Note modal ─────────────────────────────────────────────────────────────
+function openNoteModal(userId, email, currentNote) {
+  noteTargetId = userId;
+  document.getElementById('note-modal-sub').textContent = `For: ${email}`;
+  document.getElementById('note-input').value = currentNote || '';
+  document.getElementById('note-modal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('note-input').focus(), 50);
+}
+
+function closeNoteModal(e) {
+  if (e && e.target.id !== 'note-modal') return;
+  document.getElementById('note-modal').classList.add('hidden');
+  noteTargetId = null;
+}
+
+async function saveNote() {
+  if (!noteTargetId) return;
+  const note = document.getElementById('note-input').value.trim();
+  try {
+    const res = await fetch(`/admin/api/users/${noteTargetId}/note`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ note }),
+    });
+    if (!res.ok) throw new Error('Failed');
+    document.getElementById('note-modal').classList.add('hidden');
+    noteTargetId = null;
+    toast('Note saved', 'success');
+    await tryLoadData();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+// ── Utilities ──────────────────────────────────────────────────────────────
+function escHtml(str) {
+  return String(str || '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+function formatDate(iso) {
+  try { return new Date(iso).toLocaleString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }); }
+  catch { return iso; }
+}
+
+function toast(msg, type = 'info') {
+  const c = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+</script>
+</body>
+</html>

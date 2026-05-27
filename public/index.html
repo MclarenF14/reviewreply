@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReviewReply — AI-powered Google review responses for local businesses</title>
+  <meta name="description" content="Stop ignoring Google reviews. ReviewReply auto-drafts on-brand replies for every review. One tap to approve and post. Setup takes 60 seconds.">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0a0a0a">
+</head>
+<body>
+
+<!-- ── Nav ──────────────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="lp-nav">
+    <div class="lp-logo">
+      <div class="lp-logo-dot"></div>
+      ReviewReply
+    </div>
+    <div class="lp-nav-links">
+      <button class="btn btn-secondary btn-sm" onclick="showModal('login')">Log in</button>
+      <button class="btn btn-primary btn-sm" onclick="showModal('signup')">Start free trial</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ─────────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-eyebrow">✦ 7-day free trial — no card required</div>
+  <h1>Reply to every Google review<br><em>in seconds, not hours</em></h1>
+  <p class="sub">AI-drafted responses that sound like <em>you</em>. One tap to approve and post. Built for barbers, cafes, salons, and restaurants.</p>
+  <div class="hero-cta">
+    <button class="btn btn-primary btn-lg" onclick="showModal('signup')">Start free trial →</button>
+    <a href="#how" class="btn btn-secondary btn-lg">See how it works</a>
+  </div>
+  <p class="hero-note">No payment info needed. 7-day free trial.</p>
+</section>
+
+<!-- ── Preview card ─────────────────────────────────────────────────────────── -->
+<section class="preview-section">
+  <div class="preview-card">
+    <div class="preview-header">
+      <div class="reviewer-info">
+        <div class="name">Sarah M.</div>
+        <div class="date">2 days ago</div>
+      </div>
+      <div class="rating-badge">
+        <div class="stars">
+          <span class="star filled">★</span>
+          <span class="star filled">★</span>
+          <span class="star filled">★</span>
+          <span class="star filled">★</span>
+          <span class="star filled">★</span>
+        </div>
+        <span class="badge badge-success">5★</span>
+      </div>
+    </div>
+    <p class="review-text">
+      "Best espresso in the city! The baristas always remember my order. Been coming here for 2 years and the quality has never slipped. Highly recommend the oat milk latte."
+    </p>
+    <div class="draft-box">
+      <div class="draft-label">✦ AI Draft</div>
+      <div class="draft-text">Sarah, two years of your loyalty means everything to us! Your oat milk latte will always be ready with a smile. We love having you as part of our morning ☕</div>
+    </div>
+    <div class="preview-actions">
+      <button class="btn btn-success btn-sm">✓ Approve &amp; Post</button>
+      <button class="btn btn-ghost btn-sm">✎ Edit</button>
+      <button class="btn btn-ghost btn-sm">— Skip</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── How it works ──────────────────────────────────────────────────────────── -->
+<section class="how-section" id="how">
+  <div class="section-label">How it works</div>
+  <h2 class="section-title">From signup to posted in 60 seconds</h2>
+  <p class="section-sub">Three steps. No training. No copywriter needed.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Connect your Google Business</h3>
+      <p>Sign up with email, then click "Connect Google Business." Grant read &amp; reply access. That's it.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>AI drafts every reply</h3>
+      <p>We pull your last 20 reviews and instantly generate on-brand responses. Pick your tone: Friendly, Professional, or Funny.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Approve with one tap</h3>
+      <p>Review the draft, make any tweaks, and hit Approve. We post it to Google instantly. Done.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Pricing ───────────────────────────────────────────────────────────────── -->
+<section class="pricing-section" id="pricing">
+  <div class="section-label">Pricing</div>
+  <h2 class="section-title">Simple, honest pricing</h2>
+  <p class="section-sub">Pay by Venmo, Zelle, or cash. No subscriptions. No gotchas.</p>
+  <div class="pricing-cards">
+    <div class="pricing-card">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price"><sup>$</sup>29</div>
+      <div class="plan-period">per month</div>
+      <div class="plan-features">
+        <div class="plan-feature"><span class="plan-feature-icon">✓</span> Up to 50 replies/month</div>
+        <div class="plan-feature"><span class="plan-feature-icon">✓</span> 1 business location</div>
+        <div class="plan-feature"><span class="plan-feature-icon">✓</span> All tone options</div>
+        <div class="plan-feature"><span class="plan-feature-icon">✓</span> One-tap approve &amp; post</div>
+        <div class="plan-feature"><span class="plan-feature-icon">✓</span> 7-day free trial</div>
+      </div>
+      <button class="btn btn-secondary" style="width:100%" onclick="showModal('signup')">Start free trial</button>
+    </div>
+    <div class="pricing-card featured">
+      <div class="plan-name">Pro</div>
+      <div class="plan-price"><sup>$</sup>49</div>
+      <div class="plan-period">per month</div>
+      <div class="plan-features">
+        <div class="plan-feature"><span class="plan-feature-icon">✓</span> Unlimited replies</div>
+        <div class="plan-feature"><span class="plan-feature-icon">✓</span> Multiple locations</div>
+        <div class="plan-feature"><span class="plan-feature-icon">✓</span> Auto-post (24h delay)</div>
+        <div class="plan-feature"><span class="plan-feature-icon">✓</span> Custom reply instructions</div>
+        <div class="plan-feature"><span class="plan-feature-icon">✓</span> Priority support</div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="showModal('signup')">Start free trial</button>
+    </div>
+  </div>
+  <p class="pricing-note" id="pricing-contact">
+    Ready to pay? Text <strong id="contact-phone-display">[contact info below]</strong> or Venmo <strong id="venmo-display">[venmo below]</strong> to activate.
+  </p>
+</section>
+
+<!-- ── Footer ────────────────────────────────────────────────────────────────── -->
+<footer class="lp-footer">
+  <p>© 2026 ReviewReply · Built for local business owners</p>
+</footer>
+
+<!-- ── Auth Modal ────────────────────────────────────────────────────────────── -->
+<div id="auth-modal" class="modal-overlay hidden" onclick="closeModalOnBg(event)">
+  <div class="modal">
+    <div id="modal-signup">
+      <div class="modal-title">Start your free trial</div>
+      <div class="modal-sub">7 days free. No credit card needed.</div>
+      <form id="signup-form" class="flex col gap-16">
+        <div class="form-group">
+          <label class="input-label">Email address</label>
+          <input class="input" type="email" id="signup-email" placeholder="you@yourshop.com" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+          <label class="input-label">Password <span style="color:var(--text-3);font-weight:400">(min. 8 chars)</span></label>
+          <input class="input" type="password" id="signup-password" placeholder="Choose a password" autocomplete="new-password" required minlength="8">
+        </div>
+        <div id="signup-error" class="hidden" style="color:var(--danger);font-size:13px;"></div>
+        <button type="submit" class="btn btn-primary" id="signup-btn">Create account →</button>
+        <p style="font-size:13px;color:var(--text-3);text-align:center">
+          Already have an account? <button type="button" class="btn btn-ghost btn-sm" onclick="showModal('login')">Log in</button>
+        </p>
+      </form>
+    </div>
+    <div id="modal-login" class="hidden">
+      <div class="modal-title">Welcome back</div>
+      <div class="modal-sub">Log in to your ReviewReply account.</div>
+      <form id="login-form" class="flex col gap-16">
+        <div class="form-group">
+          <label class="input-label">Email address</label>
+          <input class="input" type="email" id="login-email" placeholder="you@yourshop.com" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+          <label class="input-label">Password</label>
+          <input class="input" type="password" id="login-password" placeholder="Your password" autocomplete="current-password" required>
+        </div>
+        <div id="login-error" class="hidden" style="color:var(--danger);font-size:13px;"></div>
+        <button type="submit" class="btn btn-primary" id="login-btn">Log in →</button>
+        <p style="font-size:13px;color:var(--text-3);text-align:center">
+          No account? <button type="button" class="btn btn-ghost btn-sm" onclick="showModal('signup')">Start free trial</button>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+  // Show the modal (open it if needed, switch the view)
+  function showModal(view) {
+    document.getElementById('auth-modal').classList.remove('hidden');
+    document.getElementById('modal-signup').classList.toggle('hidden', view !== 'signup');
+    document.getElementById('modal-login').classList.toggle('hidden', view !== 'login');
+    // Focus first input
+    setTimeout(() => {
+      const firstInput = document.querySelector('#auth-modal input:not([type=hidden])');
+      if (firstInput) firstInput.focus();
+    }, 50);
+  }
+
+  function closeModalOnBg(e) {
+    if (e.target.id === 'auth-modal') closeModal();
+  }
+  function closeModal() {
+    document.getElementById('auth-modal').classList.add('hidden');
+  }
+
+  // Open login modal if redirected here after auth check
+  if (location.search.includes('login=1')) showModal('login');
+
+  // Signup
+  document.getElementById('signup-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('signup-btn');
+    const err = document.getElementById('signup-error');
+    btn.disabled = true;
+    btn.textContent = 'Creating account…';
+    err.classList.add('hidden');
+
+    try {
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email:    document.getElementById('signup-email').value,
+          password: document.getElementById('signup-password').value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Signup failed');
+      window.location.href = '/app';
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.classList.remove('hidden');
+      btn.disabled = false;
+      btn.textContent = 'Create account →';
+    }
+  });
+
+  // Login
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('login-btn');
+    const err = document.getElementById('login-error');
+    btn.disabled = true;
+    btn.textContent = 'Logging in…';
+    err.classList.add('hidden');
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email:    document.getElementById('login-email').value,
+          password: document.getElementById('login-password').value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Login failed');
+      window.location.href = '/app';
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.classList.remove('hidden');
+      btn.disabled = false;
+      btn.textContent = 'Log in →';
+    }
+  });
+
+  // Load contact info for pricing section
+  (async () => {
+    try {
+      // We don't have a public endpoint for this, so just leave the placeholder
+      // The owner knows their own contact info
+    } catch {}
+  })();
+</script>
+</body>
+</html>

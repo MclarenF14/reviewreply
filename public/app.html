@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReviewReply — Dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0a0a0a">
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
+  <header class="app-header">
+    <div class="app-logo">
+      <div class="app-logo-dot"></div>
+      ReviewReply
+    </div>
+    <div class="app-user-area">
+      <span class="app-biz-name" id="biz-name-header"></span>
+      <button class="btn btn-ghost btn-sm btn-icon" onclick="openSettings()" title="Settings">⚙</button>
+      <button class="btn btn-ghost btn-sm" id="logout-btn" onclick="logout()">Sign out</button>
+    </div>
+  </header>
+
+  <!-- ── Trial / expiry banner ────────────────────────────────────────────── -->
+  <div id="trial-banner" class="hidden"></div>
+
+  <!-- ── Stats bar ────────────────────────────────────────────────────────── -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-value" id="stat-pending">—</div>
+      <div class="stat-label">Pending</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="stat-posted">—</div>
+      <div class="stat-label">Posted this month</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="stat-plan">—</div>
+      <div class="stat-label">Plan status</div>
+    </div>
+  </div>
+
+  <!-- ── Main content ──────────────────────────────────────────────────────── -->
+  <main class="dash-body">
+
+    <!-- Tone selector + sync button -->
+    <div class="tone-bar">
+      <span class="tone-bar-label">Tone:</span>
+      <div class="tabs" id="tone-tabs">
+        <button class="tab-btn" data-tone="friendly"      onclick="changeTone(this)">Friendly</button>
+        <button class="tab-btn" data-tone="professional"  onclick="changeTone(this)">Professional</button>
+        <button class="tab-btn" data-tone="funny"         onclick="changeTone(this)">Funny</button>
+        <button class="tab-btn" data-tone="custom"        onclick="changeTone(this)">Custom</button>
+      </div>
+      <button class="btn btn-secondary btn-sm" id="sync-btn" onclick="syncReviews()">
+        ↻ Sync reviews
+      </button>
+    </div>
+
+    <!-- Google not connected -->
+    <div id="connect-prompt" class="card connect-card hidden">
+      <div class="connect-icon">🔗</div>
+      <h3>Connect your Google Business</h3>
+      <p>Link your Google Business Profile to fetch reviews and start drafting replies.</p>
+      <a href="/api/auth/google" class="btn btn-primary">Connect Google Business →</a>
+    </div>
+
+    <!-- Loading state -->
+    <div id="loading-state" class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading your reviews…</p>
+    </div>
+
+    <!-- Generating drafts notice -->
+    <div id="generating-notice" class="hidden" style="
+      display:flex;align-items:center;gap:10px;
+      background:var(--accent-subtle);border:1px solid var(--accent-border);
+      border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:16px;font-size:14px;color:var(--accent);
+    ">
+      <div class="spinner"></div>
+      <span>AI is drafting your replies… refresh in a moment to see them.</span>
+    </div>
+
+    <!-- Filter bar -->
+    <div id="filter-bar" class="filter-bar hidden">
+      <button class="filter-btn active" data-filter="pending" onclick="setFilter(this)">Pending</button>
+      <button class="filter-btn" data-filter="all"     onclick="setFilter(this)">All reviews</button>
+      <button class="filter-btn" data-filter="posted"  onclick="setFilter(this)">Posted</button>
+      <button class="filter-btn" data-filter="skipped" onclick="setFilter(this)">Skipped</button>
+    </div>
+
+    <!-- Review list -->
+    <div id="review-list" class="review-list hidden"></div>
+
+    <!-- Empty state -->
+    <div id="empty-state" class="empty-state hidden">
+      <div class="empty-icon">✨</div>
+      <h3>All caught up!</h3>
+      <p>No pending reviews right now. Sync to check for new ones.</p>
+      <button class="btn btn-secondary btn-sm" onclick="syncReviews()">↻ Sync reviews</button>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── Settings panel ────────────────────────────────────────────────────────── -->
+<div id="settings-overlay" class="settings-overlay hidden" onclick="closeSettings()"></div>
+<div id="settings-panel" class="settings-panel hidden">
+  <div class="settings-header">
+    <div class="settings-title">Settings</div>
+    <button class="btn btn-ghost btn-icon" onclick="closeSettings()">✕</button>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-section-title">Business</div>
+    <div class="form-group">
+      <label class="input-label">Business name</label>
+      <input class="input" id="s-biz-name" placeholder="The Grind Coffee Bar">
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-section-title">Google Business</div>
+    <div id="google-status" class="google-status disconnected">
+      <span id="google-status-icon">○</span>
+      <span id="google-status-text">Not connected</span>
+    </div>
+    <a href="/api/auth/google" id="google-connect-btn" class="btn btn-secondary btn-sm" style="align-self:flex-start">
+      Connect Google Business →
+    </a>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-section-title">Reply preferences</div>
+    <div class="form-group">
+      <label class="input-label">Custom instructions</label>
+      <textarea class="input" id="s-custom-instructions" rows="3" placeholder="e.g. Always mention our loyalty card. Sign off with — The Grind Team."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="input-label">Signature <span style="color:var(--text-3);font-weight:400">(optional)</span></label>
+      <input class="input" id="s-signature" placeholder="— Maria, Owner">
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-section-title">Automation</div>
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-label">Auto-post after 24 hours</div>
+        <div class="toggle-desc">Posts drafts automatically if you haven't reviewed them</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="s-auto-post">
+        <div class="toggle-track"></div>
+      </label>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="saveSettings()">Save settings</button>
+  <div class="divider"></div>
+  <button class="btn btn-danger" onclick="logout()">Sign out</button>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
